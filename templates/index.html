@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Route Finder | Dijkstra Algorithm</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>🗺️ Smart Route Finder</h1>
+                <p class="subtitle">Find the shortest route between cities using Dijkstra's Algorithm</p>
+            </div>
+
+            <form id="routeForm" class="form">
+                <div class="form-group">
+                    <label for="source">📍 Source City</label>
+                    <select id="source" name="source" required>
+                        <option value="">-- Select Source City --</option>
+                        {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">🎯 Destination City</label>
+                    <select id="destination" name="destination" required>
+                        <option value="">-- Select Destination City --</option>
+                        {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Find Route</button>
+                    <button type="button" class="btn btn-secondary" onclick="randomCities()">Random Cities</button>
+                </div>
+            </form>
+
+            <div id="error" class="error-message" style="display: none;"></div>
+
+            <div class="info-box">
+                <h3>ℹ️ How it works:</h3>
+                <ul>
+                    <li>Select a source and destination city</li>
+                    <li>Click "Find Route" to calculate the shortest path</li>
+                    <li>Uses Dijkstra's Algorithm with priority queue</li>
+                    <li>Greedy approach ensures optimal path</li>
+                </ul>
+            </div>
+
+            <div class="history-box">
+                <h3>📋 Recent Searches:</h3>
+                <div id="history" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

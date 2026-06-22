@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Result | Smart Route Finder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>🗺️ Shortest Route Found</h1>
+                <p class="subtitle">Calculated using Dijkstra's Algorithm</p>
+            </div>
+
+            <div id="resultContent" class="result-content">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+
+            <div id="errorContent" class="error-message" style="display: none;">
+                <!-- Error will be shown here -->
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-primary" onclick="goHome()">New Search</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+
+            <div class="info-box">
+                <h3>🔍 Algorithm Details:</h3>
+                <ul>
+                    <li><strong>Algorithm:</strong> Dijkstra's Shortest Path Algorithm</li>
+                    <li><strong>Data Structure:</strong> Priority Queue (Min-Heap)</li>
+                    <li><strong>Time Complexity:</strong> O((V + E) log V)</li>
+                    <li><strong>Space Complexity:</strong> O(V)</li>
+                    <li><strong>Approach:</strong> Greedy - Always select nearest unvisited node</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

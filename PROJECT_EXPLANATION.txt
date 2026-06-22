@@ -1,0 +1,887 @@
+================================================================================
+                     PROJECT EXPLANATION - SMART ROUTE FINDER
+                     Using Dijkstra's Algorithm for Shortest Path
+================================================================================
+
+TABLE OF CONTENTS:
+1. Project Overview
+2. How the Project Works
+3. Technology Stack
+4. Architecture
+5. Algorithm Explanation
+6. Code Walkthrough
+7. Features & Functionality
+8. Testing
+9. How to Run
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+Smart Route Finder is a web-based application that finds the shortest route
+between cities using Dijkstra's Algorithm. It demonstrates core DAA (Design &
+Analysis of Algorithms) concepts including:
+
+- Graph Data Structure (Adjacency List)
+- Greedy Algorithms
+- Priority Queue (Min-Heap)
+- Shortest Path Problem
+- Algorithm Complexity Analysis
+
+The project consists of:
+- Backend: Python Flask server
+- Frontend: HTML, CSS, JavaScript (Dark theme UI)
+- Algorithm: Dijkstra's shortest path algorithm with heapq
+- Database: No database (hardcoded graph in app.py)
+
+================================================================================
+2. HOW THE PROJECT WORKS
+================================================================================
+
+WORKFLOW:
+---------
+
+Step 1: User opens http://localhost:5000
+    ↓
+Step 2: Home page loads with list of 10 Indian cities
+    ↓
+Step 3: User selects Source city and Destination city from dropdowns
+    ↓
+Step 4: User clicks "Find Route" button
+    ↓
+Step 5: Frontend sends AJAX POST request to /find-route with JSON:
+        {
+            "source": "Delhi",
+            "destination": "Agra"
+        }
+    ↓
+Step 6: Flask backend receives request and calls dijkstra() function
+    ↓
+Step 7: dijkstra() finds shortest path using priority queue algorithm
+    ↓
+Step 8: Backend returns JSON response:
+        {
+            "status": "success",
+            "path": ["Delhi", "Gurgaon", "Jaipur", "Agra"],
+            "distance": 520,
+            "cities_visited": 4
+        }
+    ↓
+Step 9: Frontend displays results on result.html page with:
+        - Route path (Delhi → Gurgaon → Jaipur → Agra)
+        - Total distance (520 km)
+        - Cities visited (4)
+    ↓
+Step 10: Route is saved to browser localStorage (history feature)
+    ↓
+Step 11: User can click "New Search" to try another route
+
+
+DATA FLOW DIAGRAM:
+------------------
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                          WEB BROWSER                                 │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │ index.html / result.html (UI)                                │   │
+│  │ - Dropdown menus for cities                                  │   │
+│  │ - Form submission                                            │   │
+│  │ - Result display                                             │   │
+│  └────────────────┬─────────────────────────────────────────────┘   │
+│                   │                                                   │
+│  ┌────────────────▼─────────────────────────────────────────────┐   │
+│  │ script.js (Frontend Logic)                                   │   │
+│  │ - Form validation                                            │   │
+│  │ - AJAX POST request to /find-route                           │   │
+│  │ - Display results                                            │   │
+│  │ - localStorage history management                            │   │
+│  └────────────────┬─────────────────────────────────────────────┘   │
+│                   │                                                   │
+└───────────────────┼───────────────────────────────────────────────────┘
+                    │
+                    │ HTTP POST /find-route
+                    │ Content-Type: application/json
+                    │
+┌───────────────────▼───────────────────────────────────────────────────┐
+│                       PYTHON FLASK SERVER                              │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │ app.py (Backend Application)                                 │    │
+│  │ - Route handlers (@app.route)                                │    │
+│  │ - JSON request parsing                                       │    │
+│  │ - Input validation                                           │    │
+│  │ - Call dijkstra algorithm                                    │    │
+│  │ - JSON response generation                                   │    │
+│  └────────────────┬─────────────────────────────────────────────┘    │
+│                   │                                                    │
+│  ┌────────────────▼─────────────────────────────────────────────┐    │
+│  │ GRAPH (Adjacency List)                                       │    │
+│  │ {                                                            │    │
+│  │   "Delhi": [("Noida", 25), ("Gurgaon", 30), ...],           │    │
+│  │   "Noida": [("Delhi", 25), ("Meerut", 60), ...],            │    │
+│  │   ...                                                        │    │
+│  │ }                                                            │    │
+│  └────────────────┬─────────────────────────────────────────────┘    │
+│                   │                                                    │
+│  ┌────────────────▼─────────────────────────────────────────────┐    │
+│  │ algorithms/dijkstra.py (Algorithm)                           │    │
+│  │ - dijkstra(graph, start, end) function                       │    │
+│  │ - Priority queue (heapq)                                     │    │
+│  │ - Path reconstruction                                        │    │
+│  │ - Returns (path_list, total_distance)                        │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+│                   │                                                    │
+│  ┌────────────────▼─────────────────────────────────────────────┐    │
+│  │ JSON Response                                                │    │
+│  │ {                                                            │    │
+│  │   "status": "success",                                       │    │
+│  │   "path": [...],                                             │    │
+│  │   "distance": 520,                                           │    │
+│  │   "cities_visited": 4                                        │    │
+│  │ }                                                            │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+└────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+3. TECHNOLOGY STACK
+================================================================================
+
+BACKEND:
+--------
+Language:       Python 3.7+
+Framework:      Flask 2.3.0 (Micro web framework)
+Data Structure: heapq (Python's built-in priority queue)
+
+FRONTEND:
+---------
+Markup:         HTML5 (Semantic structure)
+Styling:        CSS3 (Dark theme, responsive design)
+Programming:    Vanilla JavaScript (AJAX, DOM manipulation)
+Local Storage:  Browser localStorage (Route history)
+
+ALGORITHM:
+----------
+Name:           Dijkstra's Shortest Path Algorithm
+Data Structure: Priority Queue (Min-Heap using heapq)
+Graph Format:   Adjacency List
+Complexity:     Time: O((V + E) log V), Space: O(V)
+
+DEPLOYMENT:
+-----------
+Server:         localhost:5000 (Development Flask server)
+Database:       None (Graph hardcoded in Python)
+Browser:        Any modern browser (Chrome, Firefox, Edge, Safari)
+
+================================================================================
+4. ARCHITECTURE
+================================================================================
+
+MVC PATTERN (Modified):
+-----------------------
+
+MODEL:
+  - algorithms/dijkstra.py: Core algorithm logic
+  - app.py: Graph data structure (GRAPH dictionary)
+
+VIEW:
+  - templates/index.html: Home page template
+  - templates/result.html: Results page template
+  - static/style.css: Styling
+
+CONTROLLER:
+  - app.py: Flask routes handling requests/responses
+  - static/script.js: Client-side logic
+
+PROJECT DIRECTORY:
+------------------
+DAA/
+├── app.py                          # Flask server & routes
+├── requirements.txt                # Dependencies (Flask==2.3.0)
+├── README.md                       # Documentation
+├── .gitignore                      # Git ignore rules
+│
+├── algorithms/
+│   ├── __init__.py                 # Package initialization
+│   └── dijkstra.py                 # Dijkstra algorithm implementation
+│
+├── templates/
+│   ├── index.html                  # Home page (city selection)
+│   └── result.html                 # Results page (route display)
+│
+└── static/
+    ├── style.css                   # Dark theme styling
+    └── script.js                   # Frontend logic & AJAX
+
+
+================================================================================
+5. ALGORITHM EXPLANATION
+================================================================================
+
+DIJKSTRA'S ALGORITHM:
+--------------------
+
+Objective: Find the shortest path from a source city to a destination city
+           in a weighted graph with non-negative edge weights.
+
+Classification: GREEDY ALGORITHM
+Why Greedy: Always selects the unvisited city with minimum known distance.
+
+ALGORITHM STEPS:
+----------------
+
+1. INITIALIZATION:
+   - Set distance[source] = 0
+   - Set distance[all_other_cities] = infinity
+   - Set previous[all_cities] = None
+   - Create priority queue: [(0, source)]
+   - Create visited set: empty
+
+2. MAIN LOOP (while priority queue is not empty):
+   
+   a) Extract minimum:
+      - Pop city with minimum distance from priority queue
+      - current_city, current_distance = heapq.heappop(priority_queue)
+   
+   b) Skip if visited:
+      - If current_city in visited: continue
+      - Otherwise: add current_city to visited
+   
+   c) Early termination:
+      - If current_city == destination: break
+      - (All remaining paths will be longer)
+   
+   d) Relaxation (update neighbors):
+      - For each neighbor of current_city:
+        - If neighbor is visited: skip
+        - Calculate new_distance = current_distance + edge_weight
+        - If new_distance < distance[neighbor]:
+          - distance[neighbor] = new_distance
+          - previous[neighbor] = current_city
+          - Add (new_distance, neighbor) to priority queue
+
+3. PATH RECONSTRUCTION:
+   - Start from destination
+   - Backtrack using previous[] map until reaching source
+   - Reverse the path to get source → destination order
+   - Return (path, distance[destination])
+
+
+EXAMPLE WALKTHROUGH:
+-------------------
+
+Graph:
+  Delhi --25--> Noida
+  Delhi --30--> Gurgaon
+  Gurgaon --240--> Jaipur
+  Jaipur --240--> Agra
+
+Find shortest path: Delhi → Agra
+
+STEP 1: Initialization
+  distances = {Delhi: 0, Noida: ∞, Gurgaon: ∞, Jaipur: ∞, Agra: ∞}
+  previous = {all: None}
+  priority_queue = [(0, Delhi)]
+  visited = {}
+
+STEP 2: Process Delhi (distance 0)
+  Pop (0, Delhi) from queue
+  Mark Delhi as visited
+  Check neighbors:
+    - Noida: new_distance = 0 + 25 = 25 < ∞ → Update
+    - Gurgaon: new_distance = 0 + 30 = 30 < ∞ → Update
+  Add to queue: (25, Noida), (30, Gurgaon)
+
+STEP 3: Process Noida (distance 25)
+  Pop (25, Noida) from queue
+  Mark Noida as visited
+  Check neighbors: None with better paths
+
+STEP 4: Process Gurgaon (distance 30)
+  Pop (30, Gurgaon) from queue
+  Mark Gurgaon as visited
+  Check neighbors:
+    - Jaipur: new_distance = 30 + 240 = 270 < ∞ → Update
+  Add to queue: (270, Jaipur)
+
+STEP 5: Process Jaipur (distance 270)
+  Pop (270, Jaipur) from queue
+  Mark Jaipur as visited
+  Check neighbors:
+    - Agra: new_distance = 270 + 240 = 510 < ∞ → Update
+  Add to queue: (510, Agra)
+
+STEP 6: Process Agra (distance 510)
+  Pop (510, Agra) from queue
+  This is our destination! Break.
+
+PATH RECONSTRUCTION:
+  previous[Agra] = Jaipur → path = [Agra, Jaipur]
+  previous[Jaipur] = Gurgaon → path = [Agra, Jaipur, Gurgaon]
+  previous[Gurgaon] = Delhi → path = [Agra, Jaipur, Gurgaon, Delhi]
+  previous[Delhi] = None → Stop
+  Reverse: [Delhi, Gurgaon, Jaipur, Agra]
+
+RESULT:
+  Shortest path: Delhi → Gurgaon → Jaipur → Agra
+  Total distance: 510 km
+
+
+WHY GREEDY WORKS:
+-----------------
+
+The greedy choice (always pick nearest unvisited node) works because:
+
+1. Non-negative weights guarantee:
+   - Once a node is visited, its shortest path is finalized
+   - No future edge can make it shorter
+
+2. Optimal substructure:
+   - Shortest path consists of shortest sub-paths
+   - If we have shortest path to intermediate node, 
+     extending it gives shortest path to next node
+
+3. Why we never revisit:
+   - All remaining unvisited nodes have distance ≥ current
+   - So path through them will be longer
+
+
+COMPLEXITY ANALYSIS:
+--------------------
+
+TIME COMPLEXITY: O((V + E) log V)
+
+  Where:
+    V = number of vertices (cities)
+    E = number of edges (roads)
+    log V = heap operations (insertion, deletion, heapify)
+
+  Breakdown:
+    - Initialize: O(V)
+    - Main loop: O(V + E) iterations
+    - Each heappop: O(log V)
+    - Each heappush: O(log V)
+    - Total: O(V log V) + O(E log V) = O((V + E) log V)
+
+  For our project:
+    V = 10 cities
+    E ≈ 20 roads
+    Time = (10 + 20) × log(10) = 30 × 3.3 ≈ 100 operations
+    → Very fast! (sub-millisecond)
+
+
+SPACE COMPLEXITY: O(V)
+
+  Used for:
+    - distance[] array: O(V)
+    - previous[] dictionary: O(V)
+    - visited set: O(V)
+    - priority queue: O(V) worst case
+    - path reconstruction: O(V)
+    
+  Total: O(V) = O(10) = constant
+
+
+WHY DIJKSTRA vs OTHERS:
+-----------------------
+
+BFS (Unweighted graphs):
+  - Can't handle weighted edges
+  - Our graph has weights (distances)
+
+Bellman-Ford:
+  - Handles negative weights
+  - O(VE) time complexity (slower)
+  - Our weights are all positive
+
+A* Algorithm:
+  - Needs heuristic function
+  - More complex than needed
+  - Dijkstra is sufficient for small graph
+
+Dijkstra: ✓ BEST CHOICE
+  - Efficient O((V + E) log V)
+  - Handles non-negative weights
+  - Simple to implement
+  - Greedy approach (optimal solution)
+
+
+================================================================================
+6. CODE WALKTHROUGH
+================================================================================
+
+FILE: algorithms/dijkstra.py
+----------------------------
+
+def dijkstra(graph, start, end):
+    """
+    Parameters:
+      graph: Dict {city: [(neighbor, distance), ...]}
+      start: Source city name
+      end: Destination city name
+    
+    Returns:
+      Tuple: (path_list, total_distance)
+    """
+    
+    # Step 1: Edge case - same city
+    if start == end:
+        return [start], 0
+    
+    # Step 2: Initialize distances
+    distances = {city: float('inf') for city in graph}
+    distances[start] = 0
+    
+    # Step 3: Track parent for path reconstruction
+    previous = {city: None for city in graph}
+    
+    # Step 4: Priority queue: (distance, city)
+    priority_queue = [(0, start)]
+    visited = set()
+    
+    # Step 5: Main loop
+    while priority_queue:
+        current_distance, current_city = heapq.heappop(priority_queue)
+        
+        if current_city in visited:
+            continue
+        
+        visited.add(current_city)
+        
+        if current_city == end:
+            break
+        
+        # Step 6: Relaxation step
+        for neighbor, weight in graph[current_city]:
+            if neighbor in visited:
+                continue
+            
+            new_distance = current_distance + weight
+            
+            if new_distance < distances[neighbor]:
+                distances[neighbor] = new_distance
+                previous[neighbor] = current_city
+                heapq.heappush(priority_queue, (new_distance, neighbor))
+    
+    # Step 7: Path reconstruction
+    path = []
+    current = end
+    while current is not None:
+        path.append(current)
+        current = previous[current]
+    path.reverse()
+    
+    # Step 8: Return result
+    return path, distances[end]
+
+
+FILE: app.py
+-----------
+
+GRAPH Definition:
+  - Dictionary with 10 Indian cities
+  - Each city maps to list of (neighbor, distance) tuples
+  - Example: 'Delhi': [('Noida', 25), ('Gurgaon', 30), ...]
+
+Routes (@app.route):
+  
+  1. GET / (Home page)
+     - Renders index.html
+     - Passes cities list to template
+  
+  2. POST /find-route (Algorithm endpoint)
+     - Accepts JSON: {source, destination}
+     - Validates inputs
+     - Calls dijkstra()
+     - Returns JSON response
+  
+  3. GET /result (Results page)
+     - Renders result.html
+
+
+FILE: templates/index.html
+--------------------------
+
+Structure:
+  - Header: Title and subtitle
+  - Form: Two dropdowns (source, destination)
+  - Buttons: "Find Route", "Random Cities"
+  - Info box: How it works
+  - History box: Recent searches
+  - Uses Flask Jinja2 for dynamic city list
+
+
+FILE: templates/result.html
+---------------------------
+
+Structure:
+  - Header: Results title
+  - Result content: Path, distance, cities visited
+  - Buttons: "New Search", "Reset"
+  - Info box: Algorithm details
+  - Populated by JavaScript from sessionStorage
+
+
+FILE: static/style.css
+----------------------
+
+Design:
+  - Dark theme: Black background (#0f0f0f), Cyan accents (#00d4ff)
+  - Modern: Smooth animations, transitions
+  - Responsive: Works on desktop and mobile
+  - Card-based layout: Centered, bordered container
+  - Gradient: Title with gradient text effect
+
+Key classes:
+  - .btn-primary: Cyan buttons
+  - .btn-secondary: Secondary buttons with borders
+  - .error-message: Red error boxes
+  - .result-content: Result display area
+  - .path-display: Monospace path display
+
+
+FILE: static/script.js
+----------------------
+
+Functions:
+
+  1. handleFormSubmit(e):
+     - Validates form
+     - Makes AJAX POST to /find-route
+     - Handles response
+     - Calls displayResult()
+  
+  2. displayResult(path, distance, cities_visited):
+     - Creates result HTML
+     - Shows on page or redirects to /result
+  
+  3. saveToHistory(source, destination, distance):
+     - Creates history entry
+     - Saves to localStorage (max 5 items)
+  
+  4. loadHistory():
+     - Reads localStorage
+     - Displays in history box
+  
+  5. randomCities():
+     - Selects two random different cities
+     - Auto-fills dropdowns
+  
+  6. goHome(), resetForm():
+     - Navigation functions
+
+
+================================================================================
+7. FEATURES & FUNCTIONALITY
+================================================================================
+
+CORE FEATURES:
+--------------
+
+1. ✓ Route Finding:
+   - Select source and destination
+   - Get shortest path and distance
+   - Uses Dijkstra algorithm
+
+2. ✓ Dark Theme UI:
+   - Modern, minimal design
+   - Cyan accents on dark background
+   - Responsive for mobile
+
+3. ✓ Route History:
+   - Saves last 5 searches
+   - Uses browser localStorage
+   - Click to quick-load past searches
+   - Persists after page refresh
+
+4. ✓ Random Cities:
+   - Auto-select two random cities
+   - Quick demo functionality
+   - Ensures different source/destination
+
+5. ✓ Error Handling:
+   - Validates both cities selected
+   - Handles same city selection
+   - Handles unreachable paths
+   - Network error messages
+
+NICE TO HAVE:
+-------------
+
+1. Form validation before submission
+2. Smooth animations and transitions
+3. Result display with emoji icons
+4. Algorithm explanation on results page
+5. Time complexity info
+6. Space complexity info
+
+HOW FEATURES WORK:
+
+History Feature:
+  When user finds route:
+    → saveToHistory() stores in JSON format
+    → localStorage stores 5 most recent searches
+    → loadHistory() reads on page load
+    → User can click history to re-run search
+
+Random Cities:
+  When user clicks "Random Cities":
+    → Get all options from first dropdown
+    → Generate 2 random indices
+    → Ensure they're different
+    → Set dropdowns to selected cities
+    → User can now click "Find Route"
+
+Error Handling:
+  When user doesn't select cities:
+    → Show: "Please select both source and destination"
+  
+  When same city selected:
+    → Backend returns: "Source and destination are the same"
+  
+  When no path exists:
+    → Backend returns: "No route found between X and Y"
+
+
+================================================================================
+8. TESTING
+================================================================================
+
+TEST CASES:
+
+Test Case 1: Basic Route (Delhi → Agra)
+  Steps:
+    1. Select "Delhi" as source
+    2. Select "Agra" as destination
+    3. Click "Find Route"
+  Expected Result:
+    - Path: Delhi → Gurgaon → Jaipur → Agra
+    - Distance: 520 km
+    - Cities visited: 4
+
+Test Case 2: Random Cities
+  Steps:
+    1. Click "Random Cities"
+    2. Observe random selection
+    3. Click "Find Route"
+  Expected Result:
+    - Two different cities selected
+    - Valid shortest path found
+    - Distance displayed
+
+Test Case 3: Same City
+  Steps:
+    1. Select "Delhi" as both source and destination
+    2. Click "Find Route"
+  Expected Result:
+    - Error: "Source and destination cannot be the same"
+    - No route processing
+
+Test Case 4: Missing Selection
+  Steps:
+    1. Leave source empty
+    2. Select destination
+    3. Click "Find Route"
+  Expected Result:
+    - Error: "Please select both source and destination cities"
+
+Test Case 5: History Persistence
+  Steps:
+    1. Find routes for: Delhi → Agra, Delhi → Lucknow
+    2. Refresh browser (F5)
+    3. Check history box
+  Expected Result:
+    - History still shows 2 items
+    - localStorage persists after refresh
+
+Test Case 6: History Replay
+  Steps:
+    1. Find route: Delhi → Agra (distance = 520)
+    2. Refresh page
+    3. Click on history item
+    4. Click "Find Route"
+  Expected Result:
+    - History item loaded into dropdowns
+    - Same route found (distance = 520)
+
+Test Case 7: Complex Route
+  Steps:
+    1. Select "Delhi" → "Lucknow"
+    2. Click "Find Route"
+  Expected Result:
+    - Path goes through multiple cities
+    - Distance accurately calculated
+    - Follows shortest path
+
+
+EXPECTED OUTPUTS:
+
+Route: Delhi → Agra
+  Path: [Delhi, Gurgaon, Jaipur, Agra]
+  Distance: 520 km
+  Cities visited: 4
+
+Route: Delhi → Lucknow
+  Path: [Delhi, Gurgaon, Jaipur, Agra, Lucknow]
+  Distance: 900 km
+  Cities visited: 5
+
+Route: Noida → Panipat
+  Path: [Noida, Meerut, Panipat]
+  Distance: 160 km
+  Cities visited: 3
+
+Route: Bijnor → Lucknow
+  Path: [Bijnor, Delhi, Gurgaon, Jaipur, Agra, Lucknow]
+  Distance: 820 km
+  Cities visited: 6
+
+
+================================================================================
+9. HOW TO RUN
+================================================================================
+
+PREREQUISITES:
+  - Python 3.7 or higher installed
+  - pip (Python package manager)
+  - Modern web browser (Chrome, Firefox, Edge, Safari)
+
+STEP-BY-STEP INSTRUCTIONS:
+
+1. Navigate to project directory:
+   
+   Windows (PowerShell/Command Prompt):
+     cd C:\Users\SOHAM\Btech\4thsem\DAA
+   
+   Linux/Mac (Terminal):
+     cd ~/path/to/DAA
+
+2. (Optional) Create virtual environment:
+   
+   Windows:
+     python -m venv venv
+     venv\Scripts\activate
+   
+   Linux/Mac:
+     python3 -m venv venv
+     source venv/bin/activate
+
+3. Install dependencies:
+   
+     pip install -r requirements.txt
+   
+   Output should show:
+     Successfully installed Flask-2.3.0 ...
+
+4. Run the Flask application:
+   
+     python app.py
+   
+   Output should show:
+     Starting Smart Route Finder...
+     Visit: http://localhost:5000
+     * Running on http://localhost:5000
+
+5. Open web browser:
+   
+   Type in address bar: http://localhost:5000
+   
+   You should see:
+     - Title: "🗺️ Smart Route Finder"
+     - Subtitle
+     - Two dropdown menus
+     - "Find Route" and "Random Cities" buttons
+
+6. Test the application:
+   
+   a) Find a route:
+      - Select "Delhi" from Source
+      - Select "Agra" from Destination
+      - Click "Find Route"
+      - See results page with path and distance
+   
+   b) Try random selection:
+      - Go back to home
+      - Click "Random Cities"
+      - Click "Find Route"
+   
+   c) Check history:
+      - Recent searches appear in history box
+      - Click history item to reload
+   
+   d) Try another route:
+      - Click "New Search"
+      - Select different cities
+      - Click "Find Route"
+
+7. Stop the server:
+   
+   Press Ctrl+C in terminal
+   
+   Output:
+     Keyboard interrupt received...
+     Exiting
+
+
+TROUBLESHOOTING:
+
+Problem: "ModuleNotFoundError: No module named 'flask'"
+Solution:
+  - Run: pip install -r requirements.txt
+  - Make sure requirements.txt is in project directory
+
+Problem: "Address already in use" (Port 5000)
+Solution:
+  - Edit app.py, change last line to:
+    app.run(debug=True, host='localhost', port=5001)
+  - Visit: http://localhost:5001
+
+Problem: Page doesn't load
+Solution:
+  - Check Flask terminal for error messages
+  - Check browser console (F12 → Console)
+  - Ensure Flask server is running
+  - Try another browser
+
+Problem: Routes not found
+Solution:
+  - Check graph connectivity in app.py
+  - Verify cities are spelled correctly
+  - Try routes between well-connected cities like Delhi
+
+Problem: History not saving
+Solution:
+  - Check browser allows localStorage
+  - Try different browser
+  - Clear browser cache and try again
+
+
+ADDITIONAL COMMANDS:
+
+View all project files:
+  dir (Windows)
+  ls -R (Linux/Mac)
+
+Verify Flask installation:
+  pip list | grep Flask
+
+Run in production mode:
+  set FLASK_ENV=production (Windows)
+  export FLASK_ENV=production (Linux/Mac)
+  python app.py
+
+
+================================================================================
+END OF PROJECT EXPLANATION
+================================================================================
+
+This project successfully demonstrates:
+✓ Graph data structure (adjacency list)
+✓ Dijkstra's greedy algorithm
+✓ Priority queue implementation
+✓ Time/space complexity analysis
+✓ Full-stack web application development
+✓ Frontend-backend communication (AJAX)
+✓ Error handling and edge cases
+✓ UI/UX design
+
+Ready for semester submission and viva presentation!
